@@ -1,14 +1,9 @@
-// X provider — TwitterAPI.io REST (third-party, ~$0.15/1k tweets). Endpoints
-// verified live 2026-08-04: advanced_search (full X search operators inline in
-// the query, e.g. min_faves:200, from:user, since:YYYY-MM-DD), tweet/replies.
-// Every upstream call consumes the daily X budget.
+// X search and thread reads share the same per-call daily budget.
 
 import type { Env } from '../env';
 import { consumeBudget } from '../budget';
 import { ProviderError } from './errors';
 import type { SearchResult, Thread, ThreadComment } from './types';
-
-const BASE = 'https://api.twitterapi.io';
 
 interface Tweet {
 	id: string;
@@ -22,22 +17,25 @@ interface Tweet {
 }
 
 async function xGet(env: Env, path: string): Promise<unknown> {
-	if (!env.TWITTERAPI_IO_KEY) {
-		throw new ProviderError(
-			'X is not configured on this server — set TWITTERAPI_IO_KEY to enable it.'
-		);
+	const blipbird = env.BLIPBIRD_API_KEY?.trim();
+	const key = blipbird || env.TWITTERAPI_IO_KEY?.trim();
+	if (!key) {
+		throw new ProviderError('X is not configured on this server — set BLIPBIRD_API_KEY to enable it.');
 	}
+	const base = blipbird ? 'https://api.blipbird.com' : 'https://api.twitterapi.io';
+	const provider = blipbird ? 'Blipbird' : 'TwitterAPI.io';
 	await consumeBudget(env, 'x');
-	const res = await fetch(`${BASE}${path}`, {
-		headers: { 'x-api-key': env.TWITTERAPI_IO_KEY }
+	const res = await fetch(`${base}${path}`, {
+		headers: { 'x-api-key': key },
+		redirect: 'error'
 	});
 	if (res.status === 429) {
-		throw new ProviderError('TwitterAPI.io rate limit hit — retry shortly.');
+		throw new ProviderError(`${provider} rate limit hit — retry shortly.`);
 	}
-	if (!res.ok) throw new ProviderError(`TwitterAPI.io error (HTTP ${res.status}) on ${path}`);
+	if (!res.ok) throw new ProviderError(`${provider} error (HTTP ${res.status}) on ${path.split('?')[0]}`);
 	const data = (await res.json()) as Record<string, unknown>;
-	if (typeof data.error === 'string' || typeof data.error === 'number') {
-		throw new ProviderError(`TwitterAPI.io error: ${data.message ?? data.error}`);
+	if (data.status === 'error' || typeof data.error === 'string' || typeof data.error === 'number') {
+		throw new ProviderError(`${provider} error: ${data.message ?? data.msg ?? data.error ?? 'request failed'}`);
 	}
 	return data;
 }

@@ -64,7 +64,7 @@ That's five of the six tools working, for £0 — only `alexandria` needs a (Fir
 | **FireCrawl** | Reads bot-protected pages and PDFs — and, with the same key, the `alexandria` data catalogue | Pages: 1–5 credits, **only when blocked**. Alexandria: free to find and inspect, each call at its listed price |
 | **Supadata** | Video transcripts (YouTube, TikTok, Instagram, X) | 1 credit each |
 | **Exa** | Semantic search — finds pages whose keywords you can't guess, plus find-similar | ~$0.007/call |
-| **TwitterAPI.io** | X search and reply threads | ~$0.15/1k tweets |
+| **Blipbird** | X search and reply threads | $0.30/1k search results, $0.00020 per root ID checked, $0.15/1k replies. Minimum per successful page is $0.00030 for search and $0.00020 for replies. |
 | **Brave** | Keyword search with an independent index + publication dates | ~$5/1k, no free tier |
 | **Currents** | News search — `web_search` mode `news`, with country, language and publisher filters | Free 250/day; Builder $69/mo for 2,500/day |
 | **Particle** | Podcast search — what was actually said, speaker-labelled — plus full transcripts | $10 free credit; Individual $29/mo for 10,000 calls |
@@ -220,9 +220,9 @@ Complementary to keyword search, not a replacement: semantic is measurably weake
 </details>
 
 <details>
-<summary><b>X</b> — TwitterAPI.io</summary>
+<summary><b>X</b> — optional paid reads</summary>
 
-[twitterapi.io](https://twitterapi.io/) — instant key, no X developer approval, ~$0.15/1k tweets. A small free allowance lets you test, throttled to 1 request/5s until you add credits.
+Set `BLIPBIRD_API_KEY` as a Worker secret to enable X. It takes precedence over the legacy `TWITTERAPI_IO_KEY` for [TwitterAPI.io](https://twitterapi.io/), which has shut down. Removing both secrets disables X. One search uses one request. A thread requests the post and its replies separately. The daily cap counts calls, while billing counts returned records before local slicing.
 </details>
 
 <details>
@@ -315,7 +315,6 @@ The server speaks both halves of Streamable HTTP: plain JSON responses, or SSE w
 - **Alexandria per-record pricing.** Some data tools charge per record returned (one contact-lookup tool is 300 credits a record). The price is shown by `find` and `inspect`, but the cost of a call is only known afterwards, so one large per-record call can overshoot the daily credit cap. Read a day's log with `npx wrangler kv key get alexandria:log:YYYY-MM-DD --binding KV --remote`.
 - **Geo-targeted fetch.** Pass `country` (ISO 3166-1 alpha-2, e.g. `US`, `DE`, `JP`) to `fetch_page` to read a page as seen from that country — for geo-restricted or geo-varying content. Country-level only, and it forces the paid FireCrawl tier (the free fetch uses the worker's own IP and can't be geo-located).
 - **Transcripts** cost 1 credit using existing captions. `generate: true` transcribes audio instead, billed **per minute** — a 60-minute talk ≈ 120 credits. Opt-in only.
-- **TwitterAPI.io is third-party** — ~30× cheaper than the official X API, but grey-market. `src/providers/` is abstracted, so swapping is contained.
 - **Privacy.** Single-user by design: one shared token, no accounts. Don't publish your worker URL and token together.
 
 ## Discord companion

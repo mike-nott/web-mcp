@@ -12,7 +12,7 @@ import type { SearchMode } from '../capabilities';
 /** Names the env var a user must set to unlock each platform. */
 const PLATFORM_ENV: Record<string, string> = {
 	reddit: 'REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET',
-	x: 'TWITTERAPI_IO_KEY',
+	x: 'BLIPBIRD_API_KEY',
 	youtube: 'YOUTUBE_API_KEY',
 	discord: 'DISCORD_USER_TOKEN (plus a running companion — see README)',
 	podcasts: 'PARTICLE_API_KEY'
@@ -716,7 +716,7 @@ export function validateToolCall(params: unknown, caps: Capabilities): Validated
 		if (available.length === 0) {
 			return invalid(
 				'No social platforms are configured on this server. Set REDDIT_CLIENT_ID/' +
-					'REDDIT_CLIENT_SECRET, TWITTERAPI_IO_KEY, YOUTUBE_API_KEY or PARTICLE_API_KEY to enable social_search.'
+					'REDDIT_CLIENT_SECRET, BLIPBIRD_API_KEY, YOUTUBE_API_KEY or PARTICLE_API_KEY to enable social_search.'
 			);
 		}
 		// Default to the cheap, high-volume platforms; YouTube stays opt-in because

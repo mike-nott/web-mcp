@@ -40,7 +40,7 @@ function set(value: string | undefined): boolean {
 export function detectCapabilities(env: Env): Capabilities {
 	return {
 		reddit: set(env.REDDIT_CLIENT_ID) && set(env.REDDIT_CLIENT_SECRET),
-		x: set(env.TWITTERAPI_IO_KEY),
+		x: set(env.BLIPBIRD_API_KEY) || set(env.TWITTERAPI_IO_KEY),
 		youtube: set(env.YOUTUBE_API_KEY),
 		transcripts: set(env.SUPADATA_API_KEY),
 		firecrawl: set(env.FIRECRAWL_API_KEY),

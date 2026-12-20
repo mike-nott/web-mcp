@@ -3,7 +3,8 @@ export interface Env {
 	MCP_AUTH_TOKEN: string;
 	REDDIT_CLIENT_ID: string;
 	REDDIT_CLIENT_SECRET: string;
-	TWITTERAPI_IO_KEY: string;
+	TWITTERAPI_IO_KEY?: string;
+	BLIPBIRD_API_KEY?: string;
 	FIRECRAWL_API_KEY: string;
 	YOUTUBE_API_KEY: string;
 	SUPADATA_API_KEY: string;
